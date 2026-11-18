@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="HyperHarness learns a shared generator that turns user histories into executable agent harnesses for personalized retrieval and answer guidance.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HyperHarness">
+  <meta property="og:description" content="Learning to generate personalized agent harnesses from user histories.">
+  <meta property="og:image" content="https://zhaoxuan.info/hyperharness/assets/teaser.webp">
+  <meta property="og:url" content="https://zhaoxuan.info/hyperharness/">
+  <link rel="canonical" href="https://zhaoxuan.info/hyperharness/">
+  <title>HyperHarness · Personalized Agent Harnesses</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="header-bar">
+    <div class="header">
+      <a class="brand" href="#top" aria-label="HyperHarness home">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>HyperHarness</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#overview">Method</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#results">Results</a>
+      </nav>
+      <button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" hidden><span aria-hidden="true" class="theme-icon"></span></button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero wrap" id="top" aria-labelledby="title">
+      <p class="section-label project-name">HyperHarness</p>
+      <h1 id="title">Learning to Generate Personalized Agent Harnesses from User Histories</h1>
+      <div class="authors" aria-label="Authors">
+        <span><a href="https://zhaoxuan.info/">Zhaoxuan Tan</a><sup>1</sup></span>
+        <span>Jiachen Zhao<sup>1</sup></span>
+        <span>Jingbo Yang<sup>2</sup></span>
+        <span>Zheyuan Liu<sup>1</sup></span>
+        <span>Chuhan Wang<sup>1</sup></span>
+        <span>Pei Zhou<sup>3</sup></span>
+        <span>Mengting Wan<sup>3</sup></span>
+        <span>Meng Jiang<sup>1</sup></span>
+      </div>
+      <p class="affiliations"><span><sup>1</sup> University of Notre Dame</span><span><sup>2</sup> UC Santa Barbara</span><span><sup>3</sup> Microsoft</span></p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="https://github.com/TamSiuhin/personalized_harness">GitHub Code</a>
+        <a class="button button-outline" href="#results">Explore results</a>
+      </div>
+      <p class="hero-lead">HyperHarness learns one shared generator that writes personalized retrieval and answer-guidance code for unseen users from their histories.</p>
+      <figure class="paper-figure hero-figure">
+        <a class="figure-frame" href="assets/teaser.webp" data-figure="HyperHarness teaser" aria-label="Enlarge the HyperHarness teaser">
+          <img src="assets/teaser.webp" width="1786" height="1007" fetchpriority="high" alt="Per-user optimization runs candidate evaluations for each user. HyperHarness trains a shared generator and constructs each user’s harness from their history in one pass.">
+        </a>
+        <figcaption><strong>Personalized execution from a shared generator.</strong> Each user receives executable code that retrieves history and guides the answering model.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section" id="overview" aria-labelledby="overview-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <p class="section-label">The method</p>
+          <h2 id="overview-title">One generator, personalized harnesses</h2>
+          <p>Optimize the shared construction procedure on training users, then synthesize a fixed harness for each unseen user from their permitted history.</p>
+        </div>
+        <figure class="paper-figure">
+          <a class="figure-frame" href="assets/overview.webp" data-figure="HyperHarness method overview" aria-label="Enlarge the HyperHarness method overview">
+            <img src="assets/overview.webp" width="2366" height="1107" loading="lazy" decoding="async" alt="HyperHarness overview from the paper. Training updates the shared generator using task feedback across users. At deployment, the generator turns each new user’s permitted history into an executable harness for retrieval and answer guidance.">
+          </a>
+          <figcaption>The harness assembles query-specific evidence and guidance for a frozen answering model.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section workflow-section" id="workflow" aria-labelledby="workflow-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="workflow-title">Two paths to a personalized answer</h2>
+          <p>Starting from the same user’s history, Meta-Harness repeatedly scores and refines candidates for that user in our evaluation. HyperHarness builds a reusable harness in one pass with a frozen generator.</p>
+        </div>
+        <figure class="workflow-player" id="workflow-player">
+          <picture>
+            <source id="workflow-mobile" media="(max-width: 600px)" srcset="assets/workflow-mobile-poster.png" width="600" height="770">
+            <img id="workflow-image" src="assets/workflow-poster.png" width="1200" height="670" loading="lazy" decoding="async" alt="Side-by-side construction from the same user history. Meta-Harness loops from candidate scores and traces back to candidate proposals for each user. HyperHarness uses a frozen generator to build one personal harness in a single pass. The inference example shows how the harness retrieves evidence and writes guidance for the answering model. The final comparison shows reported deployment tokens per scheduled query on PersonaMemv3 with Qwen3.5-9B: 8.09 thousand for Meta-Harness and 2.07 thousand for HyperHarness, about 74% fewer.">
+          </picture>
+          <figcaption class="player-controls">
+            <div class="player-actions">
+              <a class="full-size-link" href="assets/workflow.gif" target="_blank" rel="noopener" aria-label="Open the full-size workflow comparison in a new tab">Open full size</a>
+              <button type="button" id="workflow-toggle" class="player-button" aria-controls="workflow-image" hidden>
+                <span class="player-symbol" aria-hidden="true"></span><span class="button-label">Play animation</span>
+              </button>
+            </div>
+          </figcaption>
+        </figure>
+        <p class="workflow-note">The comparison uses PersonaMemv3 with <code>Qwen3.5-9B</code>. HyperHarness includes one-time construction. Meta-Harness counts only test calls with its selected harness. Shared training and judging are excluded.</p>
+      </div>
+    </section>
+
+    <section class="section" id="results" aria-labelledby="results-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <p class="section-label">Main findings</p>
+          <h2 id="results-title">Results across three benchmarks</h2>
+          <p>Compare HyperHarness with the strongest baseline in each answering-model setting. Scores are user-equal TEST means.</p>
+        </div>
+        <div class="metrics" aria-label="Research highlights">
+          <div class="metric">
+            <strong>7 / 9</strong>
+            <p>settings with the highest reported aggregate score</p>
+          </div>
+          <div class="metric">
+            <strong>+5.95 pts</strong>
+            <p>over the strongest baseline on PersonaMemv3 with Qwen3.5-9B</p>
+          </div>
+          <div class="metric">
+            <strong>90.32%</strong>
+            <p>fewer answer-time tokens than Long Context in a matched MemoryCD run</p>
+          </div>
+        </div>
+
+        <div class="results-card">
+          <div class="results-controls">
+            <div class="dataset-picker">
+              <p class="control-label">Benchmark</p>
+              <div class="dataset-tabs" role="tablist" aria-label="Benchmark" hidden>
+                <button type="button" id="tab-personamem" role="tab" aria-controls="results-panel" aria-selected="true" data-benchmark="personamem">PersonaMemv3</button>
+                <button type="button" id="tab-mempal" role="tab" aria-controls="results-panel" aria-selected="false" tabindex="-1" data-benchmark="mempal">Mem-PAL</button>
+                <button type="button" id="tab-memorycd" role="tab" aria-controls="results-panel" aria-selected="false" tabindex="-1" data-benchmark="memorycd">MemoryCD</button>
+              </div>
+            </div>
+            <div class="results-legend" aria-label="Comparison legend">
+              <span><i class="legend-dot legend-harness" aria-hidden="true"></i>HyperHarness</span>
+              <span><i class="legend-dot legend-baseline" aria-hidden="true"></i>Strongest baseline</span>
+            </div>
+          </div>
+          <div id="results-panel" class="results-panel" role="tabpanel" aria-labelledby="tab-personamem" tabindex="0"></div>
+          <p class="results-cost-note">Deployment tokens are reported per scheduled query.</p>
+          <details class="results-details" hidden>
+            <summary>Show all nine settings</summary>
+            <div class="table-scroll" role="region" aria-label="Full results table" tabindex="0">
+              <table>
+                <caption>TEST scores and deployment tokens per scheduled query</caption>
+                <thead><tr><th scope="col">Benchmark</th><th scope="col">Answering model</th><th scope="col">HyperHarness</th><th scope="col">Strongest baseline</th><th scope="col">Baseline score</th><th scope="col">HyperHarness deploy / query</th><th scope="col">Baseline deploy / query</th></tr></thead>
+                <tbody id="result-table-body"></tbody>
+              </table>
+            </div>
+          </details>
+          <noscript>
+            <p class="noscript-results">Scores are listed in Qwen3.5-9B, Qwen3.8-27B, and GPT-5.6-Luna order. HyperHarness scores 54.51, 52.83, and 58.59 on PersonaMemv3. It scores 32.77, 30.04, and 31.27 on Mem-PAL and 35.23, 34.51, and 38.56 on MemoryCD.</p>
+          </noscript>
+        </div>
+
+        <article class="efficiency-figure" id="efficiency-scaling" aria-labelledby="efficiency-scaling-title">
+          <h3 id="efficiency-scaling-title">How optimization cost scales with users</h3>
+          <figure class="paper-figure">
+            <a class="figure-frame" href="assets/figure6-efficiency.webp" data-figure="Figure 6 · Optimization cost across users" aria-label="Enlarge Figure 6">
+              <img src="assets/figure6-efficiency.webp" width="2200" height="592" loading="lazy" decoding="async" alt="Cumulative optimization tokens by user count for HyperHarness, GEPA, and Meta-Harness on MemoryCD, Mem-PAL, and PersonaMemv3. HyperHarness has an upfront training cost and grows more slowly as users are added.">
+            </a>
+            <figcaption>
+              <span><strong>Figure 6.</strong> Cumulative optimization tokens with <code>Qwen3.5-9B</code> and up to 200 history records per user. Diamonds mark crossovers, and dashed lines extrapolate to 500 users.</span>
+              <a href="assets/figure6-efficiency.pdf" target="_blank" rel="noopener" aria-label="Open original Figure 6 PDF in a new tab">Open PDF</a>
+            </figcaption>
+          </figure>
+        </article>
+
+        <article class="efficiency-card" aria-labelledby="efficiency-title">
+          <div class="efficiency-copy">
+            <h3 id="efficiency-title">Answer-time efficiency</h3>
+            <p>In a separate matched MemoryCD run with <span class="nowrap">Qwen3.5-9B</span>, HyperHarness used fewer answer-time tokens while maintaining a similar TEST score.</p>
+            <p class="efficiency-note">Mean input and output tokens per query across answer calls. Construction, optimization, and judging are excluded.</p>
+          </div>
+          <dl class="efficiency-values">
+            <div><dt>Long Context</dt><dd>32,512.22</dd></div>
+            <div><dt>HyperHarness</dt><dd>3,147.28</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="section citation-section" id="citation" aria-labelledby="citation-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="citation-title">Citation</h2>
+        </div>
+        <div class="citation-card">
+          <div class="citation-toolbar">
+            <span>BibTeX</span>
+            <div class="citation-actions">
+              <button id="citation-copy" class="citation-copy" type="button" hidden>Copy BibTeX</button>
+              <span id="citation-status" role="status"></span>
+            </div>
+          </div>
+          <pre><code id="citation-bibtex">@misc{tan2026hyperharness,
+  title = {{HyperHarness}: Learning to Generate Personalized Agent
+           Harnesses from User Histories},
+  author = {Tan, Zhaoxuan and Zhao, Jiachen and Yang, Jingbo and
+            Liu, Zheyuan and Wang, Chuhan and Zhou, Pei and
+            Wan, Mengting and Jiang, Meng},
+  year = {2026}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p><strong>HyperHarness</strong> · Personalized agent harnesses from user histories</p>
+      <div>
+        <a href="https://github.com/TamSiuhin/personalized_harness">GitHub Code</a>
+        <a href="#top">Back to top</a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="figure-dialog" aria-labelledby="figure-title">
+    <div class="dialog-toolbar">
+      <p id="figure-title">Paper figure</p>
+      <form method="dialog"><button type="submit" class="icon-button" aria-label="Close expanded figure">×</button></form>
+    </div>
+    <img id="expanded-figure" alt="">
+  </dialog>
+</body>
+</html>
