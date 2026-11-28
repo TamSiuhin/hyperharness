@@ -138,32 +138,31 @@ document.querySelector("#result-table-body").innerHTML = Object.entries(benchmar
   .join("");
 document.querySelector(".results-details").hidden = false;
 
+/* ───────────────────────── Theme ───────────────────────── */
 const themeToggle = document.querySelector("#theme-toggle");
 const themeRoot = document.documentElement;
+const themeColor = document.querySelector('meta[name="theme-color"]');
 
 function applyTheme(dark) {
   themeRoot.dataset.theme = dark ? "dark" : "light";
   const action = dark ? "Switch to light mode" : "Switch to dark mode";
   themeToggle.setAttribute("aria-label", action);
   themeToggle.title = action;
-  document.querySelector('meta[name="theme-color"]').content = dark ? "#151c22" : "#ffffff";
+  themeColor.content = dark ? "#0e1311" : "#fbfbf8";
 }
 
-try {
-  applyTheme(localStorage.getItem("hyperharness-theme") === "dark");
-} catch {
-  applyTheme(false);
-}
+applyTheme(themeRoot.dataset.theme === "dark");
 themeToggle.hidden = false;
 themeToggle.addEventListener("click", () => {
   applyTheme(themeRoot.dataset.theme !== "dark");
   try {
     localStorage.setItem("hyperharness-theme", themeRoot.dataset.theme);
   } catch {
-    return;
+    /* Storage can be unavailable; the toggle still works for this visit. */
   }
 });
 
+/* ───────────────────────── Figure dialog ───────────────────────── */
 const figureDialog = document.querySelector("#figure-dialog");
 const expanded = document.querySelector("#expanded-figure");
 if (typeof figureDialog.showModal === "function") {
@@ -182,57 +181,346 @@ if (typeof figureDialog.showModal === "function") {
   });
 }
 
-const player = document.querySelector("#workflow-player");
-const image = document.querySelector("#workflow-image");
-const mobileSource = document.querySelector("#workflow-mobile");
-const toggle = document.querySelector("#workflow-toggle");
-const label = toggle.querySelector(".button-label");
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-let playing = false;
-let userControlled = false;
+/* ───────────────────────── Walkthrough animation ───────────────────────── */
+const flowRoot = document.querySelector("#flow");
+if (flowRoot) setupFlow(flowRoot);
 
-function setPlaying(next) {
-  if (playing === next) return;
-  playing = next;
-  mobileSource.srcset = playing ? "assets/workflow-mobile.gif" : "assets/workflow-mobile-poster.png";
-  image.src = playing ? "assets/workflow.gif" : "assets/workflow-poster.png";
-  toggle.classList.toggle("is-playing", playing);
-  label.textContent = playing ? "Pause animation" : "Play animation";
-}
+function setupFlow(root) {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const tabs = [...root.querySelectorAll('[role="tab"]')];
+  const caption = root.querySelector(".flow-caption");
+  const toggle = root.querySelector(".flow-toggle");
+  const toggleLabel = toggle.querySelector(".flow-toggle-label");
 
-toggle.hidden = false;
-toggle.addEventListener("click", () => {
-  userControlled = true;
-  setPlaying(!playing);
-});
-if ("IntersectionObserver" in window) {
-  const observer = new IntersectionObserver(([entry]) => {
-    if (userControlled || reducedMotion.matches) return;
-    setPlaying(entry.isIntersecting);
-  }, { threshold: 0.4 });
-  observer.observe(player);
-}
-if (reducedMotion.addEventListener) {
-  reducedMotion.addEventListener("change", (event) => {
-    if (event.matches && !userControlled) setPlaying(false);
+  // Each step lasts `d` ms, merges `set` into the scene's data attributes,
+  // and may run one effect: type out text or count up a number.
+  const scripts = {
+    build: [
+      { d: 1500, set: { src: "on" }, cap: "Both methods start from the same user history." },
+      { d: 1300, set: { meta: "propose", round: "1", hyper: "gen", mu: "a", hu: "a" }, cap: "Meta-Harness proposes a candidate harness. HyperHarness hands the history to its frozen generator." },
+      { d: 1300, set: { meta: "score", hyper: "build" }, cap: "Meta-Harness runs and scores tasks with that candidate. HyperHarness writes the harness code directly." },
+      { d: 1500, set: { meta: "loop", hyper: "done", hu: "b" }, cap: "Scores and traces send Meta-Harness back for another round. HyperHarness already has User A’s harness ready." },
+      { d: 1100, set: { meta: "propose", round: "2", hyper: "sweep-b" }, cap: "While Meta-Harness searches again, HyperHarness builds User B’s harness in one pass…" },
+      { d: 1100, set: { meta: "score", hyper: "sweep-c", hu: "c" }, cap: "…and User C’s." },
+      { d: 1100, set: { meta: "loop", hyper: "done", hu: "done" }, cap: "Meta-Harness keeps refining candidates for User A." },
+      { d: 1000, set: { meta: "propose", round: "3" } },
+      { d: 1000, set: { meta: "score" } },
+      { d: 1600, set: { meta: "select", mu: "a-done" }, cap: "Meta-Harness finally selects User A’s harness…" },
+      { d: 2800, set: { meta: "propose", round: "1", mu: "b" }, cap: "…then starts over for User B. HyperHarness does its task-scored search once, during training." },
+    ],
+    infer: [
+      { d: 1700, set: { q: "1", now: "q" }, fx: ["type", ".i-question .typed"], cap: "A new question arrives for User A." },
+      { d: 1300, set: { h: "1", now: "h" }, cap: "The user’s deployed harness runs on it. No new search is needed." },
+      { d: 1500, set: { r: "1", now: "r" }, cap: "It recalls the history records that matter for this question and skips the rest." },
+      { d: 1300, set: { e: "1", now: "e" }, cap: "The retrieved evidence goes into the model inputs…" },
+      { d: 1300, set: { g: "1", now: "g" }, cap: "…along with guidance written for this user." },
+      { d: 1300, set: { m: "1", now: "m" }, cap: "A frozen answering model reads the question, evidence, and guidance." },
+      { d: 2900, set: { a: "1", now: "a" }, fx: ["type", ".i-answer .typed"], cap: "The reply reflects this user’s preferences." },
+    ],
+    cost: [
+      { d: 900, set: { t: "1", now: "t" }, cap: "What does each method spend per scheduled query at deployment?" },
+      { d: 1400, set: { m: "1", now: "m" }, fx: ["count", ".c-meta .count"], cap: "Meta-Harness uses 8.09k tokens per scheduled query on PersonaMemv3 with Qwen3.5-9B." },
+      { d: 1400, set: { h: "1", now: "h" }, fx: ["count", ".c-hyper .count"], cap: "HyperHarness uses 2.07k, including its one-time construction." },
+      { d: 3400, set: { p: "1", now: "p" }, fx: ["count", ".c-callout .count"], cap: "That is about 74% fewer deployment tokens with HyperHarness." },
+    ],
+  };
+
+  const userStates = {
+    a: ["run"],
+    "a-done": ["done"],
+    b: ["done", "run"],
+    c: ["done", "done", "run"],
+    done: ["done", "done", "done"],
+  };
+
+  function restart(el, className) {
+    el.classList.remove(className);
+    void el.offsetWidth;
+    el.classList.add(className);
+  }
+
+  function setUsers(nodes, state) {
+    const states = userStates[state] || [];
+    nodes.forEach((node, i) => {
+      node.classList.toggle("is-run", states[i] === "run");
+      node.classList.toggle("is-done", states[i] === "done");
+    });
+  }
+
+  const painters = {
+    build(panel, animate) {
+      const d = panel.dataset;
+      const $ = (selector) => panel.querySelector(selector);
+      $(".m-propose").classList.toggle("is-hot", d.meta === "propose");
+      $(".m-score").classList.toggle("is-hot", d.meta === "score");
+      $(".m-select").classList.toggle("is-hot", d.meta === "select");
+      $(".m-link-1").classList.toggle("is-hot", d.meta === "score");
+      $(".m-link-2").classList.toggle("is-hot", d.meta === "select");
+      $(".m-loop").classList.toggle("is-hot", d.meta === "loop");
+      const round = Number(d.round || 0);
+      panel.querySelectorAll(".pips i").forEach((pip, i) => pip.classList.toggle("is-on", i < round));
+
+      const ready = ["done", "sweep-b", "sweep-c"].includes(d.hyper);
+      const sweep = d.hyper === "sweep-b" || d.hyper === "sweep-c";
+      const nodes = [$(".h-gen"), $(".h-build"), $(".h-harness")];
+      const links = [$(".h-link-1"), $(".h-link-2")];
+      nodes[0].classList.toggle("is-hot", d.hyper === "gen");
+      nodes[1].classList.toggle("is-hot", d.hyper === "build");
+      nodes[2].classList.toggle("is-done", ready);
+      nodes[2].classList.toggle("is-spinning", ready);
+      links[0].classList.toggle("is-hot", d.hyper === "build");
+      links[1].classList.toggle("is-hot", d.hyper === "done");
+      $(".h-ready").classList.toggle("is-on", ready);
+      links.forEach((link) => link.style.removeProperty("--delay"));
+      if (!sweep) nodes.forEach((node) => node.classList.remove("is-flash"));
+      if (sweep && animate) {
+        nodes.forEach((node, i) => {
+          node.style.animationDelay = `${i * 260}ms`;
+          restart(node, "is-flash");
+        });
+        links.forEach((link, i) => {
+          link.style.setProperty("--delay", `${130 + i * 260}ms`);
+          restart(link, "is-hot");
+        });
+      }
+      setUsers(panel.querySelectorAll(".panel-meta .u"), d.mu);
+      setUsers(panel.querySelectorAll(".panel-hyper .u"), d.hu);
+    },
+    infer(panel) {
+      const d = panel.dataset;
+      const $ = (selector) => panel.querySelector(selector);
+      $(".i-harness").classList.toggle("is-spinning", ["h", "r", "e", "g"].includes(d.now));
+      [["h", ".i-link-1"], ["e", ".i-link-2"], ["m", ".i-link-3"]].forEach(([flag, selector]) => {
+        const link = $(selector);
+        link.classList.toggle("is-lit", flag in d);
+        link.classList.toggle("is-hot", d.now === flag);
+      });
+    },
+  };
+
+  const tokens = new WeakMap();
+  function nextToken(el) {
+    const token = (tokens.get(el) || 0) + 1;
+    tokens.set(el, token);
+    return token;
+  }
+
+  function typeText(el, mode) {
+    const token = nextToken(el);
+    const text = el.dataset.text;
+    el.classList.remove("is-typing");
+    if (mode !== "play") {
+      el.textContent = mode === "end" ? text : "";
+      return;
+    }
+    el.textContent = "";
+    el.classList.add("is-typing");
+    const start = performance.now();
+    const step = (now) => {
+      if (tokens.get(el) !== token) return;
+      const count = Math.min(text.length, Math.floor((now - start) / 34));
+      el.textContent = text.slice(0, count);
+      if (count < text.length) requestAnimationFrame(step);
+      else setTimeout(() => { if (tokens.get(el) === token) el.classList.remove("is-typing"); }, 700);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function countUp(el, mode) {
+    const token = nextToken(el);
+    const target = Number(el.dataset.count);
+    const decimals = Number(el.dataset.decimals || 0);
+    if (mode !== "play") {
+      el.textContent = (mode === "end" ? target : 0).toFixed(decimals);
+      return;
+    }
+    const start = performance.now();
+    const step = (now) => {
+      if (tokens.get(el) !== token) return;
+      const t = Math.min(1, (now - start) / 1000);
+      el.textContent = (target * (1 - (1 - t) ** 3)).toFixed(decimals);
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function runFx(panel, [kind, selector], mode) {
+    const effect = kind === "type" ? typeText : countUp;
+    panel.querySelectorAll(selector).forEach((el) => effect(el, mode));
+  }
+
+  const scenes = tabs.map((tab) => {
+    const panel = document.getElementById(tab.getAttribute("aria-controls"));
+    const steps = scripts[panel.dataset.scene];
+    let at = 0;
+    for (const step of steps) {
+      step.at = at;
+      at += step.d;
+    }
+    const keys = [...new Set(steps.flatMap((step) => Object.keys(step.set)))];
+    return { tab, panel, steps, keys, total: at, paint: painters[panel.dataset.scene] };
   });
+
+  let current = 0;
+  let stepIndex = 0;
+  let elapsed = 0;
+  let playing = false;
+  let userPaused = false;
+  let last = 0;
+  let frame = 0;
+
+  // `jump` sets the whole scene to step `index` at once; otherwise only the new step's effect runs.
+  function render(scene, index, { jump, play }) {
+    const merged = {};
+    let text = "";
+    scene.steps.slice(0, index + 1).forEach((step) => {
+      Object.assign(merged, step.set);
+      if (step.cap) text = step.cap;
+    });
+    for (const key of scene.keys) {
+      if (key in merged) scene.panel.dataset[key] = merged[key];
+      else delete scene.panel.dataset[key];
+    }
+    if (scene.paint) scene.paint(scene.panel, !jump || play);
+    caption.textContent = text;
+    scene.steps.forEach((step, i) => {
+      if (!step.fx) return;
+      if (!jump) {
+        if (i === index) runFx(scene.panel, step.fx, "play");
+      } else if (i < index) runFx(scene.panel, step.fx, "end");
+      else if (i > index) runFx(scene.panel, step.fx, "reset");
+      else runFx(scene.panel, step.fx, play ? "play" : "end");
+    });
+  }
+
+  function clear(scene) {
+    for (const key of scene.keys) delete scene.panel.dataset[key];
+    if (scene.paint) scene.paint(scene.panel, false);
+    scene.steps.forEach((step) => step.fx && runFx(scene.panel, step.fx, "reset"));
+  }
+
+  function show(index, mode) {
+    current = index;
+    const scene = scenes[index];
+    scenes.forEach((s, i) => {
+      const on = i === index;
+      s.tab.setAttribute("aria-selected", String(on));
+      s.tab.tabIndex = on ? 0 : -1;
+      s.tab.style.setProperty("--p", "0");
+      s.panel.classList.toggle("is-current", on);
+      s.panel.inert = !on;
+    });
+    scene.panel.classList.add("is-resetting");
+    clear(scene);
+    void scene.panel.offsetWidth;
+    scene.panel.classList.remove("is-resetting");
+    if (mode === "final") {
+      stepIndex = scene.steps.length - 1;
+      elapsed = scene.total;
+      render(scene, stepIndex, { jump: true, play: false });
+      scene.tab.style.setProperty("--p", "1");
+    } else {
+      stepIndex = 0;
+      elapsed = 0;
+      render(scene, 0, { jump: true, play: true });
+    }
+  }
+
+  function tick(now) {
+    frame = 0;
+    if (!playing) return;
+    elapsed += Math.min(now - last, 120);
+    last = now;
+    const scene = scenes[current];
+    while (stepIndex + 1 < scene.steps.length && elapsed >= scene.steps[stepIndex + 1].at) {
+      stepIndex += 1;
+      render(scene, stepIndex, { jump: false });
+    }
+    scene.tab.style.setProperty("--p", Math.min(elapsed / scene.total, 1).toFixed(4));
+    if (elapsed >= scene.total) show((current + 1) % scenes.length, "play");
+    frame = requestAnimationFrame(tick);
+  }
+
+  function setPlaying(next) {
+    playing = next;
+    root.classList.toggle("is-paused", !next);
+    toggleLabel.textContent = next ? "Pause" : "Play";
+    toggle.setAttribute("aria-label", next ? "Pause walkthrough animation" : "Play walkthrough animation");
+    if (next && !frame) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => show(i, playing ? "play" : "final"));
+  });
+  root.querySelector(".flow-tabs").addEventListener("keydown", (event) => {
+    const i = tabs.indexOf(event.target);
+    if (i < 0) return;
+    let next;
+    if (event.key === "ArrowRight") next = (i + 1) % tabs.length;
+    else if (event.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = tabs.length - 1;
+    else return;
+    event.preventDefault();
+    tabs[next].click();
+    tabs[next].focus();
+  });
+
+  toggle.hidden = false;
+  toggle.addEventListener("click", () => {
+    if (playing) {
+      userPaused = true;
+      setPlaying(false);
+      return;
+    }
+    userPaused = false;
+    if (elapsed >= scenes[current].total) show(current, "play");
+    setPlaying(true);
+  });
+
+  if (reducedMotion.matches) show(0, "final");
+  else show(0, "play");
+  setPlaying(false);
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      if (userPaused || reducedMotion.matches) return;
+      setPlaying(entry.isIntersecting);
+    }, { threshold: 0.35 }).observe(root);
+  } else if (!reducedMotion.matches) {
+    setPlaying(true);
+  }
+  if (reducedMotion.addEventListener) {
+    reducedMotion.addEventListener("change", (event) => {
+      if (!event.matches || userPaused) return;
+      setPlaying(false);
+      show(current, "final");
+    });
+  }
 }
 
+/* ───────────────────────── Citation ───────────────────────── */
 const citationCopy = document.querySelector("#citation-copy");
 const citation = document.querySelector("#citation-bibtex");
 const citationStatus = document.querySelector("#citation-status");
+const citationLabel = citationCopy.querySelector("span");
 
 citationCopy.hidden = false;
 citationCopy.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(citation.textContent.trim());
-    citationStatus.textContent = "Copied to clipboard";
+    citationLabel.textContent = "Copied";
+    citationStatus.textContent = "";
+    setTimeout(() => { citationLabel.textContent = "Copy"; }, 1800);
   } catch {
     const selection = window.getSelection();
     const range = document.createRange();
     range.selectNodeContents(citation);
     selection.removeAllRanges();
     selection.addRange(range);
-    citationStatus.textContent = "BibTeX selected. Use your copy shortcut.";
+    citationStatus.textContent = "Selected. Use your copy shortcut.";
   }
 });
