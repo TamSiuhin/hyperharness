@@ -166,6 +166,13 @@ themeToggle.addEventListener("click", () => {
 const figureDialog = document.querySelector("#figure-dialog");
 const expanded = document.querySelector("#expanded-figure");
 if (typeof figureDialog.showModal === "function") {
+  const viewport = document.querySelector("#figure-viewport");
+  const zoom = document.querySelector("#figure-zoom");
+  function setFigureZoom(zoomed) {
+    viewport.classList.toggle("zoomed", zoomed);
+    zoom.textContent = zoomed ? "Fit to screen" : "Zoom in";
+    viewport.scrollTo(0, 0);
+  }
   document.querySelectorAll("a[data-figure]").forEach((link) => {
     link.addEventListener("click", (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -173,9 +180,11 @@ if (typeof figureDialog.showModal === "function") {
       document.querySelector("#figure-title").textContent = link.dataset.figure;
       expanded.src = link.href;
       expanded.alt = link.querySelector("img").alt;
+      setFigureZoom(false);
       figureDialog.showModal();
     });
   });
+  zoom.addEventListener("click", () => setFigureZoom(!viewport.classList.contains("zoomed")));
   figureDialog.addEventListener("click", (event) => {
     if (event.target === figureDialog) figureDialog.close();
   });
@@ -197,9 +206,9 @@ function setupFlow(root) {
   const scripts = {
     build: [
       { d: 1500, set: { src: "on" }, cap: "Both methods start from the same user history." },
-      { d: 1300, set: { meta: "propose", round: "1", hyper: "gen", mu: "a", hu: "a" }, cap: "Meta-Harness proposes a candidate harness. HyperHarness hands the history to its frozen generator." },
-      { d: 1300, set: { meta: "score", hyper: "build" }, cap: "Meta-Harness runs and scores tasks with that candidate. HyperHarness writes the harness code directly." },
-      { d: 1500, set: { meta: "loop", hyper: "done", hu: "b" }, cap: "Scores and traces send Meta-Harness back for another round. HyperHarness already has User A’s harness ready." },
+      { d: 3000, set: { meta: "propose", round: "1", hyper: "gen", mu: "a", hu: "a" }, cap: "Meta-Harness proposes a candidate. HyperHarness separates likes, dislikes, skips and the user’s own posts." },
+      { d: 3100, set: { meta: "score", hyper: "build" }, cap: "Meta-Harness scores its candidate. HyperHarness writes Python functions to retrieve and filter records and guide the ranker." },
+      { d: 3000, set: { meta: "loop", hyper: "done", hu: "b" }, cap: "Meta-Harness starts another round. HyperHarness checks the personal code inside the shared program." },
       { d: 1100, set: { meta: "propose", round: "2", hyper: "sweep-b" }, cap: "While Meta-Harness searches again, HyperHarness builds User B’s harness in one pass…" },
       { d: 1100, set: { meta: "score", hyper: "sweep-c", hu: "c" }, cap: "…and User C’s." },
       { d: 1100, set: { meta: "loop", hyper: "done", hu: "done" }, cap: "Meta-Harness keeps refining candidates for User A." },
@@ -209,13 +218,13 @@ function setupFlow(root) {
       { d: 2800, set: { meta: "propose", round: "1", mu: "b" }, cap: "…then starts over for User B. HyperHarness does its task-scored search once, during training." },
     ],
     infer: [
-      { d: 1700, set: { q: "1", now: "q" }, fx: ["type", ".i-question .typed"], cap: "A new question arrives for User A." },
-      { d: 1300, set: { h: "1", now: "h" }, cap: "The user’s deployed harness runs on it. No new search is needed." },
-      { d: 1500, set: { r: "1", now: "r" }, cap: "It recalls the history records that matter for this question and skips the rest." },
-      { d: 1300, set: { e: "1", now: "e" }, cap: "The retrieved evidence goes into the model inputs…" },
-      { d: 1300, set: { g: "1", now: "g" }, cap: "…along with guidance written for this user." },
-      { d: 1300, set: { m: "1", now: "m" }, cap: "A frozen answering model reads the question, evidence, and guidance." },
-      { d: 2900, set: { a: "1", now: "a" }, fx: ["type", ".i-answer .typed"], cap: "The reply reflects this user’s preferences." },
+      { d: 2100, set: { q: "1", now: "q" }, fx: ["type", ".i-question .typed"], cap: "User 93’s first recommendation request contains 16 posts to rank." },
+      { d: 2400, set: { h: "1", now: "h" }, cap: "The harness spots “music” in one post’s #LatinMusic tag." },
+      { d: 2600, set: { r: "1", now: "r" }, cap: "It switches from a broad search to a query about Courtney Hadwin and classic soul." },
+      { d: 2400, set: { e: "1", now: "e" }, cap: "Five records fill the history budget before a second search can run." },
+      { d: 2500, set: { g: "1", now: "g" }, cap: "The harness tells the ranker to distinguish likes from views and skips." },
+      { d: 2200, set: { m: "1", now: "m" }, cap: "Qwen3.5-9B reads the posts, the retrieved evidence and the guidance." },
+      { d: 4400, set: { a: "1", now: "a" }, fx: ["type", ".i-answer .typed"], cap: "The target ranks first. Four hard negatives also make the top five, bringing NDCG@5 to zero." },
     ],
     cost: [
       { d: 900, set: { t: "1", now: "t" }, cap: "What does each method spend per scheduled query at deployment?" },

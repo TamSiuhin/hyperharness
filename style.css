@@ -899,9 +899,9 @@ sup { margin-left: 1px; color: var(--accent); font-size: .66em; font-weight: 700
 
 .efficiency-figure { margin-top: 44px; }
 .efficiency-figure .paper-figure { margin-top: 14px; }
-.efficiency-figure figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
-.efficiency-figure figcaption span { flex: 1 1 26rem; }
-.efficiency-figure figcaption a { white-space: nowrap; }
+.figure-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.figure-links span { flex: 1 1 26rem; }
+.figure-links a { white-space: nowrap; font-weight: 650; }
 .efficiency-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr);
@@ -925,6 +925,28 @@ sup { margin-left: 1px; color: var(--accent); font-size: .66em; font-weight: 700
 .efficiency-values .eff-bar { grid-column: 1 / -1; height: 10px; border-radius: 999px; background: var(--grid); overflow: hidden; }
 .eff-bar i { display: block; width: var(--w); height: 100%; border-radius: inherit; background: var(--secondary-bar); }
 .eff-harness .eff-bar i { background: var(--accent); }
+
+/* Case study */
+.case-section { border-top: 1px solid var(--line); }
+.case-section .wrap { max-width: 940px; }
+.case-routes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 40px;
+  margin-block: 32px 24px;
+}
+.case-routes article { --route: var(--accent); border-top: 3px solid var(--route); padding-top: 14px; display: flex; flex-direction: column; }
+.case-routes article + article { --route: var(--amber); }
+.case-routes h3 { font-size: 1.1rem; letter-spacing: -.02em; }
+.case-routes h3 span { margin-right: 8px; color: var(--route); }
+.case-routes p, .case-note p { color: var(--muted); font-size: .95rem; }
+.case-routes p { margin-top: 6px; }
+.case-routes .case-score { margin-top: auto; padding-top: 12px; font-size: .87rem; }
+.case-score strong { margin-left: 6px; color: var(--route); font-size: 1.13rem; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.case-note { border-block: 1px solid var(--line); }
+.case-note summary { padding-block: 14px; font-size: .95rem; cursor: pointer; font-weight: 650; }
+.case-note summary:hover, .case-note summary::marker { color: var(--accent); }
+.case-note p { padding-bottom: 16px; }
 
 /* ───────────────────────── Citation & footer ───────────────────────── */
 .citation-section { border-top: 1px solid var(--line); background: var(--band); }
@@ -976,10 +998,14 @@ sup { margin-left: 1px; color: var(--accent); font-size: .66em; font-weight: 700
 }
 #figure-dialog::backdrop { background: rgb(10 16 13 / .72); backdrop-filter: blur(4px); }
 .dialog-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
-.dialog-toolbar p { color: var(--muted); font-size: .9rem; font-weight: 650; }
+.dialog-toolbar p { color: var(--muted); font-size: .9rem; font-weight: 650; margin-right: auto; line-height: 1.3; }
 .dialog-toolbar form { margin: 0; }
 .dialog-toolbar button { font-size: 1.35rem; line-height: 1; }
-#expanded-figure { max-height: 80dvh; border-radius: 8px; object-fit: contain; background: #fff; }
+#figure-zoom { flex: none; border: 1px solid var(--line-strong); border-radius: 99px; font-size: .85rem; font-weight: 650; background: var(--band); padding: 6px 12px; }
+#figure-zoom:hover { background: var(--accent-band); }
+#figure-viewport { overflow: auto; overscroll-behavior: contain; max-height: 78dvh; background: #fff; border-radius: 8px; }
+#expanded-figure { max-height: 78dvh; object-fit: contain; }
+#figure-viewport.zoomed #expanded-figure { width: max(150%, 1100px); max-height: none; }
 
 /* ───────────────────────── Responsive ───────────────────────── */
 @media (max-width: 900px) {
@@ -994,6 +1020,9 @@ sup { margin-left: 1px; color: var(--accent); font-size: .66em; font-weight: 700
 }
 
 @media (max-width: 760px) {
+  .case-routes { grid-template-columns: 1fr; margin-block: 24px 20px; }
+  .dialog-toolbar { gap: 8px; }
+  #figure-dialog { padding: 10px; }
   body { font-size: 16px; }
   .wrap { width: calc(100% - 40px); }
   .header-inner { width: calc(100% - 32px); }

@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=figures-267">
   <script>
     (function () {
       var root = document.documentElement;
@@ -41,7 +41,7 @@
       } catch (error) {}
     })();
   </script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=figures-267" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -56,6 +56,7 @@
         <a href="#overview">Method</a>
         <a href="#workflow">Walkthrough</a>
         <a href="#results">Results</a>
+        <a href="#case-study">Case study</a>
         <a href="#citation">Cite</a>
       </nav>
       <div class="header-tools">
@@ -126,13 +127,16 @@
         <div class="section-heading">
           <p class="section-label">Method</p>
           <h2 id="overview-title">One generator, personalized harnesses</h2>
-          <p>Optimize the shared construction procedure on training users, then synthesize a fixed harness for each unseen user from their permitted history.</p>
+          <p>During training, task scores and execution traces help improve a shared generator. For each new user, the frozen generator turns their history into a reusable Python program.</p>
         </div>
         <figure class="paper-figure">
-          <a class="figure-frame" href="assets/overview.webp" data-figure="HyperHarness method overview" aria-label="Enlarge the HyperHarness method overview">
-            <img src="assets/overview.webp" width="2366" height="1107" loading="lazy" decoding="async" alt="HyperHarness overview from the paper. Training updates the shared generator using task feedback across users. At deployment, the generator turns each new user’s permitted history into an executable harness for retrieval and answer guidance.">
+          <a class="figure-frame" href="assets/overview.webp?v=3" data-figure="Figure 2 · HyperHarness overview" aria-label="Enlarge Figure 2">
+            <img src="assets/overview.webp?v=3" width="2350" height="1090" loading="lazy" decoding="async" alt="The optimizer uses feedback from training users to improve the generator. The frozen generator builds a new user’s routing logic, profile, retrieval policy, context builder and answer guidance.">
           </a>
-          <figcaption>The harness assembles query-specific evidence and guidance for a frozen answering model.</figcaption>
+          <figcaption class="figure-links">
+            <span><strong>Figure 2.</strong> The generator runs at setup. On each request, the personalized harness chooses evidence and prepares guidance for the frozen answering model.</span>
+            <a href="assets/overview.pdf" target="_blank" rel="noopener" aria-label="Open Figure 2 PDF in a new tab">Open PDF</a>
+          </figcaption>
         </figure>
       </div>
     </section>
@@ -141,8 +145,8 @@
       <div class="wrap">
         <div class="section-heading">
           <p class="section-label">Walkthrough</p>
-          <h2 id="workflow-title">Two paths to a personalized answer</h2>
-          <p>Starting from the same user’s history, Meta-Harness repeatedly scores and refines candidates for that user in our evaluation. HyperHarness builds a reusable harness in one pass with a frozen generator.</p>
+          <h2 id="workflow-title">From user history to a recommendation</h2>
+          <p>Compare how Meta-Harness and HyperHarness build a harness. Then follow <a href="#case-study">User 93’s first ranking request</a> on PersonaMemv3 and compare deployment costs.</p>
         </div>
 
         <figure class="flow" id="flow" aria-labelledby="workflow-title">
@@ -152,7 +156,7 @@
               <span class="flow-tab-bar" aria-hidden="true"><i></i></span>
             </button>
             <button type="button" class="flow-tab" role="tab" id="flow-tab-infer" aria-controls="flow-scene-infer" aria-selected="false" tabindex="-1">
-              <span class="flow-tab-num">02</span><span class="flow-tab-name">Answer a query</span>
+              <span class="flow-tab-num">02</span><span class="flow-tab-name">Rank 16 posts</span>
               <span class="flow-tab-bar" aria-hidden="true"><i></i></span>
             </button>
             <button type="button" class="flow-tab" role="tab" id="flow-tab-cost" aria-controls="flow-scene-cost" aria-selected="false" tabindex="-1">
@@ -215,17 +219,17 @@
                   <div class="pipe">
                     <div class="node h-gen">
                       <svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M9.5 8.5l-2 2 2 2M14.5 8.5l2 2-2 2M8 21h8M12 17v4"/></svg>
-                      <span>Frozen<br>generator</span>
+                      <span>Digest<br>history</span>
                     </div>
                     <span class="link h-link-1"></span>
                     <div class="node h-build">
                       <svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M10 12l-2 2 2 2M14 12l2 2-2 2"/></svg>
-                      <span>Construct<br>from history</span>
+                      <span>Write<br>Python code</span>
                     </div>
                     <span class="link h-link-2"></span>
                     <div class="node h-harness">
                       <svg class="i gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
-                      <span>Personal<br>harness</span>
+                      <span>Validate<br>harness</span>
                     </div>
                     <div class="ready h-ready">
                       <svg class="i" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
@@ -247,22 +251,22 @@
             <!-- Scene 2: inference -->
             <div class="scene scene-infer" id="flow-scene-infer" role="tabpanel" aria-labelledby="flow-tab-infer"
                  data-scene="infer" data-q="1" data-h="1" data-r="1" data-e="1" data-g="1" data-m="1" data-a="1" data-now="end">
-              <p class="sr-only">A new question arrives: where should I meet a friend? The user’s deployed harness runs on the question. It recalls the relevant history records, quiet cafés and outdoor seating, and skips the unrelated one. It writes answer guidance to favor quiet venues. A frozen answering model reads the question, the retrieved evidence, and the guidance, and suggests a quiet café with outdoor seating.</p>
+              <p class="sr-only">User 93’s harness finds “music” in a candidate’s #LatinMusic tag. It searches for Courtney Hadwin and classic soul. Qwen3.5-9B receives five music records and guidance on interpreting feedback. It ranks Night Reset Routine first, but four hard negatives in the top five bring NDCG@5 to zero.</p>
               <div class="i-grid" aria-hidden="true">
                 <div class="i-in">
                   <div class="card i-question">
                     <svg class="i" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z"/></svg>
-                    <div><small>New question</small><strong class="typed" data-text="Where should I meet a friend?">Where should I meet a friend?</strong></div>
+                    <div><small>Ranking request</small><strong class="typed" data-text="16 posts, one tagged #LatinMusic">16 posts, one tagged #LatinMusic</strong></div>
                   </div>
                   <div class="card i-history">
                     <p class="card-title">
                       <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
-                      User A · history
+                      User 93 · interests
                     </p>
                     <ul>
-                      <li class="rec rec-1">“I prefer quiet cafés.”</li>
-                      <li class="rec rec-2">“I enjoy outdoor seating.”</li>
-                      <li class="rec rec-3">“I usually meet after work.”</li>
+                      <li class="rec rec-1">Courtney Hadwin</li>
+                      <li class="rec rec-2">Classic soul</li>
+                      <li class="rec rec-3">Amharic practice</li>
                     </ul>
                   </div>
                 </div>
@@ -270,23 +274,23 @@
                 <div class="card i-harness">
                   <svg class="i gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
                   <strong>Personal harness</strong>
-                  <span class="tag tag-recall">Recall evidence</span>
+                  <span class="tag tag-recall">Search music</span>
                   <span class="tag tag-guide">Write guidance</span>
                 </div>
                 <span class="link i-link-2"></span>
                 <div class="card i-inputs">
                   <p class="card-title">Model inputs</p>
-                  <div class="slot slot-q"><small>Question</small><span>Where should I meet a friend?</span></div>
-                  <div class="slot slot-e"><small>Retrieved evidence</small><span>Quiet cafés · outdoor seating</span></div>
-                  <div class="slot slot-g"><small>Answer guidance</small><span>Favor quiet venues.</span></div>
+                  <div class="slot slot-q"><small>Task</small><span>Rank all 16 posts</span></div>
+                  <div class="slot slot-e"><small>Retrieved evidence</small><span>5 records about Courtney Hadwin</span></div>
+                  <div class="slot slot-g"><small>Answer guidance</small><span>Distinguish likes from views and skips.</span></div>
                 </div>
                 <span class="link i-link-3"></span>
                 <div class="i-out">
                   <div class="card i-model">
                     <svg class="i" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9.5 15.5h5"/><circle cx="9" cy="12" r=".9"/><circle cx="15" cy="12" r=".9"/></svg>
-                    <strong>Frozen answering model</strong>
+                    <strong><code>Qwen3.5-9B</code></strong>
                   </div>
-                  <div class="bubble i-answer"><small>Response</small><span class="typed" data-text="Try a quiet café with outdoor seating.">Try a quiet café with outdoor seating.</span></div>
+                  <div class="bubble i-answer"><small>Ranked first</small><span class="typed" data-text="Night Reset Routine">Night Reset Routine</span></div>
                 </div>
               </div>
             </div>
@@ -325,7 +329,7 @@
             </button>
           </figcaption>
         </figure>
-        <p class="workflow-note">Schematic timing. The cost comparison uses PersonaMemv3 with <code>Qwen3.5-9B</code>. HyperHarness includes one-time construction. Meta-Harness counts only test calls with its selected harness. Shared training and judging are excluded.</p>
+        <p class="workflow-note">Timing is schematic. Step 2 follows one recorded request. Step 3 shows benchmark averages on PersonaMemv3 with <code>Qwen3.5-9B</code>. HyperHarness includes one-time construction. Meta-Harness counts only test calls with its selected harness. Both exclude shared training and judging.</p>
       </div>
     </section>
 
@@ -386,12 +390,12 @@
         <article class="efficiency-figure" id="efficiency-scaling" aria-labelledby="efficiency-scaling-title">
           <h3 id="efficiency-scaling-title">How optimization cost scales with users</h3>
           <figure class="paper-figure">
-            <a class="figure-frame" href="assets/figure6-efficiency.webp" data-figure="Figure 6 · Optimization cost across users" aria-label="Enlarge Figure 6">
-              <img src="assets/figure6-efficiency.webp" width="2200" height="592" loading="lazy" decoding="async" alt="Cumulative optimization tokens by user count for HyperHarness, GEPA, and Meta-Harness on MemoryCD, Mem-PAL, and PersonaMemv3. HyperHarness has an upfront training cost and grows more slowly as users are added.">
+            <a class="figure-frame" href="assets/figure6-efficiency.webp?v=log" data-figure="Figure 6 · Optimization cost across users" aria-label="Enlarge Figure 6">
+              <img src="assets/figure6-efficiency.webp?v=log" width="2350" height="688" loading="lazy" decoding="async" alt="On a logarithmic user axis, HyperHarness crosses GEPA and Meta-Harness at about 10 and 17 users on PersonaMemv3, 35 users for both on Mem-PAL, and 9 and 22 users on MemoryCD.">
             </a>
-            <figcaption>
-              <span><strong>Figure 6.</strong> Cumulative optimization tokens with <code>Qwen3.5-9B</code> and up to 200 history records per user. Diamonds mark crossovers, and dashed lines extrapolate to 500 users.</span>
-              <a href="assets/figure6-efficiency.pdf" target="_blank" rel="noopener" aria-label="Open original Figure 6 PDF in a new tab">Open PDF</a>
+            <figcaption class="figure-links">
+              <span><strong>Figure 6.</strong> Cumulative optimization tokens with <code>Qwen3.5-9B</code> and up to 200 history records per user. Diamonds mark the break-even points at roughly 9–35 users. The dashed curves extend to 500 users on a logarithmic scale.</span>
+              <a href="assets/figure6-efficiency.pdf?v=log" target="_blank" rel="noopener" aria-label="Open Figure 6 PDF in a new tab">Open PDF</a>
             </figcaption>
           </figure>
         </article>
@@ -407,6 +411,41 @@
             <div class="eff-harness"><dt>HyperHarness</dt><dd>3,147.28</dd><dd class="eff-bar" style="--w:9.68%" aria-hidden="true"><i></i></dd></div>
           </dl>
         </article>
+      </div>
+    </section>
+
+    <section class="section case-section" id="case-study" aria-labelledby="case-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <p class="section-label">Case study</p>
+          <h2 id="case-title">How history shapes the code</h2>
+          <p>Two PersonaMemv3 users face the same task of ranking 16 posts. One harness always starts with the same search. The other reads the posts before deciding what to look up.</p>
+        </div>
+        <figure class="paper-figure">
+          <a class="figure-frame" href="assets/figure7-case-study.webp" data-figure="Figure 7 · Two personalized harnesses" aria-label="Enlarge Figure 7">
+            <img src="assets/figure7-case-study.webp" width="2350" height="1700" loading="lazy" decoding="async" alt="HyperHarness processes each history separately. The frozen generator writes a user profile and Python functions for routing, filtering and guidance. User 52’s fixed search returns three records. User 93’s #LatinMusic branch returns five. The dashed default path was unused.">
+          </a>
+          <figcaption class="figure-links">
+            <span><strong>Figure 7.</strong> The same frozen generator built each harness in one call to <code>gpt-6-sol</code>. Both passed the first check. The dashed branch shows the unused default search.</span>
+            <a href="assets/figure7-case-study.pdf" target="_blank" rel="noopener" aria-label="Open Figure 7 PDF in a new tab">Open PDF</a>
+          </figcaption>
+        </figure>
+        <div class="case-routes">
+          <article>
+            <h3><span>User 52</span> Fixed search</h3>
+            <p>All 11 lists trigger the same first query for Spanish comedy and dance. On the first request, three records fill the history budget before the harness can search for disliked fight promotions.</p>
+            <p class="case-score">Mean NDCG@5 <strong>14.5 → 30.5</strong></p>
+          </article>
+          <article>
+            <h3><span>User 93</span> Conditional search</h3>
+            <p>A post tagged <code>#LatinMusic</code> triggers a search for Courtney Hadwin and classic soul. It returns five records. Without a topic match, the code keeps a broader query covering music, Amharic and self-care.</p>
+            <p class="case-score">Mean NDCG@5 <strong>11.8 → 21.2</strong></p>
+          </article>
+        </div>
+        <details class="case-note">
+          <summary>Why did both first requests score zero?</summary>
+          <p>The averages above compare the initial and optimized generators across 11 and 12 recommendation requests, respectively. On the first request for each user, <code>Qwen3.5-9B</code> ranked the target first with the optimized harness. But the top five also included three hard negatives for User 52 and four for User 93. The benchmark penalizes those items, bringing both scores to zero.</p>
+        </details>
       </div>
     </section>
 
@@ -460,9 +499,10 @@
   <dialog id="figure-dialog" aria-labelledby="figure-title">
     <div class="dialog-toolbar">
       <p id="figure-title">Paper figure</p>
+      <button id="figure-zoom" type="button" aria-controls="figure-viewport">Zoom in</button>
       <form method="dialog"><button type="submit" class="icon-button" aria-label="Close expanded figure">×</button></form>
     </div>
-    <img id="expanded-figure" alt="">
+    <div id="figure-viewport" tabindex="0" role="region" aria-label="Expanded figure"><img id="expanded-figure" alt=""></div>
   </dialog>
 </body>
 </html>
