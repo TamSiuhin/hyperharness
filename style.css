@@ -927,8 +927,14 @@ sup { margin-left: 1px; color: var(--accent); font-size: .66em; font-weight: 700
 .eff-harness .eff-bar i { background: var(--accent); }
 
 /* Case study */
-.case-section { border-top: 1px solid var(--line); }
+.case-section { border-top: 1px solid var(--line); padding-top: clamp(24px, 20vh - 120px, 64px); }
 .case-section .wrap { max-width: 940px; }
+.case-section .section-heading { margin-bottom: 24px; }
+.case-section .paper-figure {
+  max-width: clamp(580px, 76vh, 680px);
+  margin-inline: auto;
+}
+.case-section .figure-frame { padding: clamp(10px, 1.5vw, 14px); }
 .case-routes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
